@@ -5,7 +5,7 @@ Tap a preset for an instant film look, or dial in your own and save it. Built en
 An analog-film look photo editor for Android — one tap for daily use, a full manual editor when you want to build a look from scratch.
 
 <p>
-  <a href="https://github.com/256x/film/releases/latest"><img src="https://img.shields.io/github/v/release/256x/film?label=GitHub%20Release"></a>&nbsp;<img src="https://img.shields.io/badge/Android-8%2B-blue">&nbsp;<img src="https://img.shields.io/badge/license-MIT-lightgrey">
+  <a href="https://github.com/256x/film/releases/latest"><img src="https://img.shields.io/github/v/release/256x/film?label=githubrelease"></a>&nbsp;<img src="https://img.shields.io/badge/android-8%2B-blue">&nbsp;<img src="https://img.shields.io/badge/license-mit-lightgrey">
 </p>
 
 [User Guide](./docs/USER_GUIDE.md)
