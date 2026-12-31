@@ -8,6 +8,10 @@
 
 There's no import screen and nothing to configure first.
 
+## Rotating
+
+The rotate icon (top right) turns the photo 90° clockwise each tap. Saved and exported photos keep the rotation. A newly shared photo starts unrotated.
+
 ## Applying a Look
 
 Along the bottom, your saved presets appear as thumbnails rendered against your actual photo — tap one to apply it instantly. Tap the same thumbnail again to go back to unfiltered.
@@ -41,7 +45,7 @@ In the editor's top bar:
 
 ## Saving and Exporting
 
-From the main screen, the same two icons appear top-right:
+From the main screen, the same two icons appear top-right, next to the rotate icon:
 
 - **Save** writes the photo (with whichever preset is selected, or unfiltered if none is) to `Pictures/Literal Film` in your gallery
 - **Export** hands the photo to the share sheet instead, without adding anything to your gallery

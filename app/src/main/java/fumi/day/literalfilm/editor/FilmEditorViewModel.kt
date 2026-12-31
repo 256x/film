@@ -3,6 +3,7 @@ package fumi.day.literalfilm.editor
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -32,6 +33,8 @@ private const val THUMBNAIL_MAX_DIMENSION = 160
 data class FilmEditorUiState(
     val sourceUri: Uri? = null,
     val previewBitmap: Bitmap? = null,
+    /** Clockwise rotation added by the user, on top of the EXIF orientation. */
+    val rotationDegrees: Int = 0,
     val isDecoding: Boolean = false,
     val isProcessing: Boolean = false,
     val selectedPreset: FilmPreset? = null,
@@ -77,6 +80,7 @@ class FilmEditorViewModel(private val presetRepository: PresetRepository) : View
                 sourceUri = uri,
                 isDecoding = true,
                 previewBitmap = null,
+                rotationDegrees = 0,
                 selectedPreset = null,
                 presetThumbnails = emptyMap(),
             )
@@ -98,6 +102,15 @@ class FilmEditorViewModel(private val presetRepository: PresetRepository) : View
             _uiState.update { it.copy(previewBitmap = bitmap, isDecoding = false) }
             regenerateAllThumbnails(bitmap)
         }
+    }
+
+    fun rotate() {
+        val state = _uiState.value
+        val bitmap = state.previewBitmap ?: return
+        if (state.isProcessing) return
+        val rotated = rotateBitmap(bitmap, 90)
+        _uiState.update { it.copy(previewBitmap = rotated, rotationDegrees = (it.rotationDegrees + 90) % 360) }
+        regenerateAllThumbnails(rotated)
     }
 
     fun selectPreset(preset: FilmPreset) {
@@ -162,6 +175,7 @@ class FilmEditorViewModel(private val presetRepository: PresetRepository) : View
 
         val preset = presetOverride ?: _uiState.value.selectedPreset ?: FilmPreset.IDENTITY
         val appContext = context.applicationContext
+        val rotationDegrees = _uiState.value.rotationDegrees
 
         _uiState.update { it.copy(isProcessing = true) }
         viewModelScope.launch {
@@ -169,7 +183,7 @@ class FilmEditorViewModel(private val presetRepository: PresetRepository) : View
                 val resultBitmap =
                     withContext(Dispatchers.Default) {
                         val fullResSource = BitmapExifDecoder.decode(appContext, sourceUri, maxDimension = null)
-                        OffscreenRenderer.render(fullResSource, preset)
+                        OffscreenRenderer.render(rotateBitmap(fullResSource, rotationDegrees), preset)
                     }
                 action(appContext, resultBitmap)
             } catch (t: Throwable) {
@@ -186,6 +200,8 @@ class FilmEditorViewModel(private val presetRepository: PresetRepository) : View
         viewModelScope.launch(Dispatchers.Default) {
             val presets = _uiState.value.presets
             val thumbnails = presets.associate { it.id to OffscreenRenderer.render(source, it) }
+            // A later rotate or a new photo replaces the source; drop the outdated result.
+            if (thumbnailSourceBitmap !== source) return@launch
             _uiState.update { it.copy(presetThumbnails = thumbnails) }
         }
     }
@@ -204,6 +220,12 @@ class FilmEditorViewModel(private val presetRepository: PresetRepository) : View
                 it.copy(presetThumbnails = (it.presetThumbnails - removedIds) + newThumbnails)
             }
         }
+    }
+
+    private fun rotateBitmap(bitmap: Bitmap, degrees: Int): Bitmap {
+        if (degrees == 0) return bitmap
+        val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
     private fun downscale(bitmap: Bitmap, maxDimension: Int): Bitmap {

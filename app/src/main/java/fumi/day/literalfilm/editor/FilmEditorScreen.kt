@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -108,6 +109,7 @@ fun FilmEditorScreen(viewModel: FilmEditorViewModel, modifier: Modifier = Modifi
         if (previewBitmap != null) {
             TopActionRow(
                 isProcessing = uiState.isProcessing,
+                onRotate = viewModel::rotate,
                 onSave = { viewModel.save(context) },
                 onExport = { viewModel.export(context) },
                 modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding(),
@@ -131,8 +133,9 @@ fun FilmEditorScreen(viewModel: FilmEditorViewModel, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun TopActionRow(isProcessing: Boolean, onSave: () -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier) {
+private fun TopActionRow(isProcessing: Boolean, onRotate: () -> Unit, onSave: () -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.padding(4.dp)) {
+        IconButton(onClick = onRotate, enabled = !isProcessing) { Icon(Icons.Default.RotateRight, contentDescription = "Rotate") }
         IconButton(onClick = onSave, enabled = !isProcessing) { Icon(Icons.Default.Save, contentDescription = "Save") }
         IconButton(onClick = onExport, enabled = !isProcessing) { Icon(Icons.Default.Share, contentDescription = "Export") }
     }
